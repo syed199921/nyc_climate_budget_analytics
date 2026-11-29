@@ -1,0 +1,65 @@
+erDiagram
+    plan ||--o{ plan_item : "has"
+    asset_category ||--o{ plan_item : "classifies"
+    rating ||--o{ plan_item : "rates"
+    budget_line ||--o{ plan_item : "funds"
+    project ||--o{ plan_item : "appears in"
+    agency ||--o{ project : "owns"
+    plan_item ||--o{ fiscal_year_amount : "has yearly"
+    plan_item ||--o{ plan_item_benefit : "has"
+    benefit ||--o{ plan_item_benefit : "describes"
+
+    plan {
+        int plan_id PK
+        varchar plan_name
+        date published_date
+    }
+    asset_category {
+        int asset_category_id PK
+        varchar category_name
+    }
+    rating {
+        int rating_id PK
+        varchar rating_label
+        varchar rating_group
+    }
+    budget_line {
+        int budget_line_id PK
+        varchar budget_line_code
+        varchar budget_line_title
+    }
+    agency {
+        int agency_id PK
+        char agency_code
+        varchar agency_name "synthetic"
+    }
+    project {
+        varchar project_id PK
+        int agency_id FK
+    }
+    plan_item {
+        int plan_item_id PK
+        varchar project_id FK
+        int budget_line_id FK
+        int plan_id FK
+        int asset_category_id FK
+        int rating_id FK
+        varchar project_description
+    }
+    fiscal_year_amount {
+        int plan_item_id PK, FK
+        smallint fiscal_year PK
+        bigint amount_thousands
+    }
+    benefit {
+        int benefit_id PK
+        varchar benefit_name
+    }
+    plan_item_benefit {
+        int plan_item_id PK, FK
+        int benefit_id PK, FK
+    }
+
+    style agency stroke-dasharray:6 4,stroke-width:2px,fill:#fff7e6
+    style benefit stroke-dasharray:2 3,stroke-width:2px
+    style plan_item_benefit stroke-dasharray:2 3,stroke-width:2px
