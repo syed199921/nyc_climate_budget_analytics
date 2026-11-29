@@ -1,0 +1,48 @@
+erDiagram
+    plan ||--o{ budget_line : "has"
+    plan ||--o{ fiscal_year : "has"
+    budget_line ||--o{ project : "has"
+    asset_category ||--o{ project : "classifies"
+    rating ||--o{ project : "rates"
+    project ||--o{ fiscal_year_amount : "gets"
+    fiscal_year ||--o{ fiscal_year_amount : "receives"
+
+    plan {
+        int plan_id PK
+        date published_date
+        smallint first_fiscal_year
+        smallint last_fiscal_year
+    }
+    fiscal_year {
+        int fiscal_year_id PK
+        int plan_id FK
+        smallint fiscal_year
+    }
+    budget_line {
+        varchar budget_line_id PK
+        varchar budget_line_title
+        int plan_id FK
+    }
+    project {
+        varchar project_id PK
+        varchar project_description
+        varchar budget_line_id FK
+        int asset_category_id FK
+        int rating_id FK
+    }
+    asset_category {
+        int asset_category_id PK
+        varchar category_name
+    }
+    rating {
+        int rating_id PK
+        varchar rating_label
+        varchar rating_group
+    }
+    fiscal_year_amount {
+        varchar project_id PK, FK
+        int fiscal_year_id PK, FK
+        bigint amount_thousands
+    }
+    style fiscal_year fill:#fff7e6,stroke-width:2px
+    style fiscal_year_amount fill:#fff7e6,stroke-width:2px
