@@ -23,8 +23,7 @@ CREATE TABLE plan (
     first_fiscal_year SMALLINT      NOT NULL,
     last_fiscal_year  SMALLINT      NOT NULL,
     PRIMARY KEY (plan_id),
-    UNIQUE KEY uq_plan_name (plan_name),
-    CHECK (last_fiscal_year >= first_fiscal_year)
+    UNIQUE KEY uq_plan_name (plan_name)
 ) ENGINE = InnoDB;
 
 CREATE TABLE asset_category (
