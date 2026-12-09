@@ -1,21 +1,21 @@
--- Make the database if it is missing (I already created it in phpMyAdmin, so normally nothing happens).
+-- Creating the database if it does not exist.
 CREATE DATABASE IF NOT EXISTS nyc_climate_budgeting_db
     CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 
--- Work inside that database from here on.
+-- Selecting the database to work in.
 USE nyc_climate_budgeting_db;
 
--- Switch foreign key checks off for a moment, otherwise MySQL refuses to drop a table that another table points to.
+-- Turning off foreign key checks so the tables can be dropped.
 SET FOREIGN_KEY_CHECKS = 0;
 
--- Remove the nine tables if they exist, so running this file again starts from a clean slate.
+-- Dropping the tables if they already exist.
 DROP TABLE IF EXISTS fiscal_year_amount, plan_item, budget_line_title, project_description,
                      asset_category, rating, budget_line, project, plan;
 
--- Switch foreign key checks back on.
+-- Turning foreign key checks back on.
 SET FOREIGN_KEY_CHECKS = 1;
 
--- The three plan editions (FY2025, FY2026, FY2027): name, publication date and the years each one covers, stored once instead of on every row.
+-- Creating the plan table.
 CREATE TABLE plan (
     plan_id           INT UNSIGNED  NOT NULL AUTO_INCREMENT,
     plan_name         VARCHAR(60)   NOT NULL,
@@ -26,7 +26,7 @@ CREATE TABLE plan (
     UNIQUE KEY uq_plan_name (plan_name)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- The kinds of capital project (Buildings & Facilities, Equipment and so on), plus the label "Not recorded" for rows where the data has no category.
+-- Creating the asset category table.
 CREATE TABLE asset_category (
     asset_category_id INT UNSIGNED  NOT NULL AUTO_INCREMENT,
     category_name     VARCHAR(50)   NOT NULL,
@@ -34,7 +34,7 @@ CREATE TABLE asset_category (
     UNIQUE KEY uq_category_name (category_name)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- The nine greenhouse gas mitigation ratings and the one of four groups each belongs to; the ENUM stops any other group being typed in.
+-- Creating the rating table.
 CREATE TABLE rating (
     rating_id    INT UNSIGNED  NOT NULL AUTO_INCREMENT,
     rating_label VARCHAR(50)   NOT NULL,
@@ -43,19 +43,19 @@ CREATE TABLE rating (
     UNIQUE KEY uq_rating_label (rating_label)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- The budget lines, keyed by their code (for example "F K109"), plus the label "Not recorded"; utf8mb4_bin compares codes exactly, capitals included.
+-- Creating the budget line table.
 CREATE TABLE budget_line (
     budget_line_id VARCHAR(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
     PRIMARY KEY (budget_line_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- The capital projects, keyed by their project code (for example "056 PO79BMAHI").
+-- Creating the project table.
 CREATE TABLE project (
     project_id VARCHAR(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
     PRIMARY KEY (project_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- Every title a budget line had in each plan (titles can change between plans); a line without a title has no rows, and utf8mb4_bin lets titles that differ only by capitals coexist.
+-- Creating the budget line title table.
 CREATE TABLE budget_line_title (
     budget_line_title_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     budget_line_id       VARCHAR(10)  CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
@@ -67,7 +67,7 @@ CREATE TABLE budget_line_title (
     CONSTRAINT fk_title_plan        FOREIGN KEY (plan_id)        REFERENCES plan (plan_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- Every description a project had in each plan; a project without a description has no rows, and utf8mb4_bin keeps wordings that differ only by capitals apart.
+-- Creating the project description table.
 CREATE TABLE project_description (
     project_description_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     project_id             VARCHAR(50)  CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
@@ -79,7 +79,7 @@ CREATE TABLE project_description (
     CONSTRAINT fk_description_plan    FOREIGN KEY (plan_id)    REFERENCES plan (plan_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- The link table: one project funded by one budget line in one plan, with its asset category and rating (both can change between plans and between budget lines, never inside one plan item).
+-- Creating the plan item table.
 CREATE TABLE plan_item (
     plan_item_id      INT UNSIGNED NOT NULL AUTO_INCREMENT,
     project_id        VARCHAR(50)  CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
@@ -96,7 +96,7 @@ CREATE TABLE plan_item (
     CONSTRAINT fk_item_rating   FOREIGN KEY (rating_id)         REFERENCES rating (rating_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- The planned money: one amount (in thousands of dollars, negatives kept) for each plan item in each fiscal year of its plan, mostly zeros.
+-- Creating the fiscal year amount table.
 CREATE TABLE fiscal_year_amount (
     plan_item_id     INT UNSIGNED NOT NULL,
     fiscal_year      SMALLINT     NOT NULL,
@@ -105,5 +105,5 @@ CREATE TABLE fiscal_year_amount (
     CONSTRAINT fk_amount_item FOREIGN KEY (plan_item_id) REFERENCES plan_item (plan_item_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- Quick check: this should list nine tables.
+-- Listing the tables to check that all nine exist.
 SHOW TABLES;
