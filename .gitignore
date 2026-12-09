@@ -39,3 +39,6 @@ Thumbs.db
 # Option B load files (3.5), generated
 /exports/
 notebooks/exports/
+
+# Cleaned data written by step 3.2 (can be rebuilt from the raw file)
+/dataset/clean_data/
