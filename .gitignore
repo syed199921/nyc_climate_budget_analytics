@@ -35,3 +35,7 @@ htmlcov/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Option B load files (3.5), generated
+/exports/
+notebooks/exports/
